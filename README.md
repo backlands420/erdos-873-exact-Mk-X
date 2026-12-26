@@ -59,3 +59,11 @@ A second Claude session, with its own plain-Python script, rechecked the data be
 
 Not rechecked here: the upper bounds for large X (they rest on `src/m873.cpp` and, for the cells listed above, on the
 reviewer's DP). On 25 Dec 2026 the #873 page of erdosproblemaday.com listed no other submission.
+
+## Addendum (26/12/2026): chains whose good windows overlap in 1..k-2 elements
+
+The site review of this submission (kgda24) pointed out that `src/m873.cpp` continues a chain of good windows only in two ways: the next good window shares k-1 elements with the previous one, or it starts fresh using only elements below its first element. Two good windows that share between 1 and k-2 elements, with bad windows between them, fit neither case.
+
+**This gap is closed.** `src/m873_all_overlaps.cpp` keeps one DP state for every overlap length t = 1..k-1: f_t(T) is the best score of a prefix whose last good window ends with the t elements T. For a good window W the base value is the maximum of the fresh-start value B[first(W)-1] and f_t(first t elements of W) over t = 1..k-1; then f_t(last t elements of W) is updated with base+1 for every t. Any set A has its good windows in order; two consecutive good windows overlap in exactly t elements (t = 0 is the fresh start), so every chain of any set is covered, and the DP value is attained by an actual set (windows between two chained ones that happen to be good only add to the score). Hence the DP gives exactly M_k(X).
+
+Recomputation of **all 6,046 cells** of `data/Mk_X.tsv` with the new program (`data/Mk_X_recheck_all_overlaps.tsv`): 0 differences (the two files are byte-identical, SHA-256 549e3d36...a2). So the published table was already exact; the earlier program had simply not been proved to be. Build and run: `g++ -O2 -o m873_all src/m873_all_overlaps.cpp; ./m873_all 1000 7` prints `1000 7 26 ...` (14 s).
